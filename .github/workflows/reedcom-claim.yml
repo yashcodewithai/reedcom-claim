@@ -34,7 +34,7 @@ jobs:
       - name: Claim once
         # Public address only. Never add a private key anywhere.
         env:
-          RDM_ADDRESS: "17zzLKxuo9nfG4TZa1igcX9yNi13C9Yktz"
+          RDM_ADDRESS: "162GbedxRepcUhtkRrmhz23RjdhJjzJQLJ"
         run: python reedcom_claim.py --once
 
       - name: Save claim log
