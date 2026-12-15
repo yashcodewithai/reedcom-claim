@@ -1,0 +1,47 @@
+name: REEDCOM faucet claim
+
+# Schedule is in UTC. 02:55 / 08:55 / 14:55 / 20:55 UTC =
+# 08:25 / 14:25 / 20:25 / 02:25 IST -- just after each 6-hour
+# cooldown window opens.
+# GitHub may start scheduled runs a few minutes late; that is fine,
+# the cooldown only needs the claim to be late, never early.
+on:
+  schedule:
+    - cron: "55 2,8,14,20 * * *"
+  workflow_dispatch: {}
+
+# Never let two claim runs overlap.
+concurrency:
+  group: reedcom-claim
+  cancel-in-progress: false
+
+jobs:
+  claim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright + Chromium
+        run: |
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+
+      - name: Claim once
+        # Public address only. Never add a private key anywhere.
+        env:
+          RDM_ADDRESS: "162GbedxRepcUhtkRrmhz23RjdhJjzJQLJ"
+        run: python reedcom_claim.py --once
+
+      - name: Save claim log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: claim-log-${{ github.run_number }}
+          path: claim.log
+          if-no-files-found: ignore
+          retention-days: 30
